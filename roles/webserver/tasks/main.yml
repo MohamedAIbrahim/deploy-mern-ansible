@@ -1,0 +1,58 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/webserver
+
+- name: Intall npm & nodejs Packages 
+  apt:
+    pkg: "{{ item }}"
+    state: present
+  loop: "{{ dev_packages }}"
+
+- name: Create Application Directory
+  file:
+    path: "{{ app_dir }}"
+    state: directory
+    mode: '0755'
+    owner: "{{ users.0.name }}"
+    group: "{{ users.0.group }}"
+
+- name: Install npm packages 
+  community.general.npm:
+    name: "{{ item }}"
+    global: true
+  loop: "{{ npm_packages }}"
+
+- name: Create React App 
+  command:
+    cmd: "npx create-react-app {{ app_name }} "
+    chdir: "{{ app_dir }}"
+  args:
+    creates: "{{ app_dir }}/{{ app_name }}"  # Chech If This Directory Already Created / Achieve Idempotency
+
+- name: Configure React To Listen On 0.0.0.0 / Default Behavior only On localhost
+  ansible.builtin.lineinfile: # Create Env File 
+    path: "{{ app_dir }}/{{ app_name }}/.env"
+    line: "HOST=0.0.0.0"
+    create: yes
+
+- name: Deploy App.css File 
+  copy:
+    src: App.css
+    dest: "{{ app_dir }}/{{ app_name }}/src/App.css"
+    mode: '0644'
+  when: deploy_custom_page # Execute Task IF Only This Variable Is True
+
+- name: Deploy App.js 
+  template:
+    src: App.js.j2 
+    dest: "{{ app_dir }}/{{ app_name }}/src/App.js"
+    mode: '0644'
+    variable_start_string: "{[%"
+    variable_end_string: "%]}"
+  when: deploy_custom_page
+  
+
+- name: Start Server
+  command:
+    cmd: pm2 start npm -- start --watch
+    chdir: "{{ app_dir }}/{{ app_name }}"

@@ -1,0 +1,7 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/dbserver
+- name: Restart Mongo DB
+  service:
+    name: mongod
+    state: restarted

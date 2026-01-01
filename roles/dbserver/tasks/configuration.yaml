@@ -1,0 +1,48 @@
+- name: Create DataPath Directory 
+  file:
+    path: "{{ mongodb_data_path }}"
+    state: directory
+    mode: '0755'
+    owner: mongodb # Default User
+    group: mongodb
+
+- name: MongoDB Configuration File
+  template:
+    src: mongod.conf.j2
+    dest: "{{ mongodb_config_path }}"
+    owner: "root"
+    group: "root"
+    mode: '0644'
+  notify: Restart Mongo DB
+
+- name: Get Stats of .mongoshrc.js File 
+  stat:
+    path: "/root/.mongoshrc.js"
+  register: mongoshrc_file
+
+
+- name: Create Root User
+  mongodb_user:
+    database: "admin"
+    name: "{{ mongodb_root_user }}"
+    password: "{{ mongodb_root_password }}"
+    roles: "root"
+  when: not mongoshrc_file.stat.exists
+
+- name: Deploy mongoshrc.js file To Root
+  template:
+    src: mongoshrc.js.j2
+    dest: "~/.mongoshrc.js"
+    mode: '0600'
+  notify:
+    - Restart Mongo DB
+
+- name: Enable authentication in MongoDB
+  lineinfile:
+    path: "{{ mongodb_config_path }}"
+    line: "security:\n  authorization: enabled"
+    insertafter: "^#security:"
+    state: present
+    backup: yes
+  notify:
+    - Restart Mongo DB

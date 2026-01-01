@@ -1,0 +1,22 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/dbserver
+
+# Source Variables
+mongodb_version: "8.0"
+mongodb_key: "https://www.mongodb.org/static/pgp/server-{{ mongodb_version }}.asc"
+mongodb_repo_url: "https://repo.mongodb.org/apt/{{ ansible_distribution | lower }}/{{ ansible_distribution_release | lower }}/mongodb-org/{{ mongodb_version }}"
+
+
+# Network Variables:
+mongodb_port: 27017
+mongodb_bindip: "0.0.0.0" # Listen To All Interfaces
+
+# Filesystem Variables
+mongodb_data_path: "/var/lib/mongodb"
+mongodb_config_path: "/etc/mongod.conf"
+
+
+# Authentication Variables :
+mongodb_root_user: "root"
+mongodb_root_password: "password"

@@ -1,0 +1,20 @@
+- name: Install Common Packages On All Machines
+  hosts: all 
+  become: true
+  gather_facts: true
+  roles:
+    - common
+
+- name: Deploying Express , React , NodeJs
+  hosts: webservers
+  become: true
+  gather_facts: false
+  roles:
+   - webserver
+
+- name: Deploying MongoDB
+  hosts: dbservers
+  become: true
+  gather_facts: true
+  roles:
+    - dbserver

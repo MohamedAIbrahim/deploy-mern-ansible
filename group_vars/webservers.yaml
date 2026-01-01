@@ -1,0 +1,15 @@
+app_dir: "/var/www/mern_project"
+app_name: "mern_app"
+
+react_app:
+  title: "React App"
+  message: "Hello Mate"
+
+npm_packages:
+  - express
+  - pm2
+  - create-react-app
+
+dev_packages:
+  - nodejs
+  - npm

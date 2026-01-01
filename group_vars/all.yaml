@@ -1,0 +1,6 @@
+users:
+  - name: mern
+    group: mern
+    state: present
+    keypath: "/tmp/mern_id_ed25519" # Generate Key Pairs Locally On This Path
+    comment: "Mern User Account"

@@ -1,0 +1,45 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/common
+
+- name: Updating All Packages To The Lastest 
+  apt:
+    name: "*"
+    state: latest
+    update_cache: yes
+
+- name: Install Common Packages 
+  apt:
+    pkg: "{{ common_packages }}" # List From Defaults 
+    state: present
+
+- name: Generate Local Key Pairs
+  community.crypto.openssh_keypair:
+    path: "{{ item.keypath }}"
+    type: ed25519
+  loop: "{{ users }}"
+  become: false # Dont Ask Me For Sudo Password Locally
+  delegate_to: localhost # Execute Task Locally Not On Remote Machine
+
+- name: Create Group For Users 
+  group:
+    name: "{{ item.group }}"
+    state: present
+  loop: "{{ users }}"
+
+- name: Create User And Add it To Group 
+  user:
+    name: "{{ item.name }}"
+    state: present
+    group: "{{ item.group }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ users }}"
+
+- name: Sending Public Key To Remote Machine
+  ansible.posix.authorized_key:
+    user: "{{ item.name }}"
+    state: present
+    key: "{{ lookup('file', item.keypath + '.pub' ) }}"
+  loop: "{{ users }}"
+
+

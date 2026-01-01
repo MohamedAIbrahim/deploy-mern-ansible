@@ -1,0 +1,44 @@
+# Installing MongoDb
+
+- name: Installing Python Package Manager 
+  apt:
+    name: pip
+    state: present
+
+- name: Allow pip To Install Packages Globally 
+  file:
+    path: "/usr/lib/python3.12/EXTERNALLY-MANAGED"
+    state: absent
+
+- name: Install Pip Packages 
+  pip:
+    name: "{{item}}"
+    state: latest
+  loop:
+    - pymongo
+    - configparser
+
+- name: Add MongoDB repository using deb822_repository
+  ansible.builtin.deb822_repository:
+    name: mongodb
+    types: deb
+    uris: "https://repo.mongodb.org/apt/ubuntu"
+    components: [multiverse]
+    architectures: [amd64, arm64]
+    suites: "{{ ansible_distribution_release }}/mongodb-org/{{ mongodb_version }}"
+    signed_by: "{{ mongodb_key }}"
+
+- name: Update Cache
+  apt:
+    update_cache: true
+
+- name: Install MongoDB Packages 
+  apt:
+    name: mongodb-org
+    state: present
+
+- name: Start & Enable Service
+  service:
+    name: mongod
+    state: started
+    enabled: true

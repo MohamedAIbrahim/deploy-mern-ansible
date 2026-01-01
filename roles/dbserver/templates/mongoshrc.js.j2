@@ -1,0 +1,11 @@
+// 1. Build the Connection String (The Key)
+const uri = "mongodb://{{ mongodb_root_user }}:{{ mongodb_root_password }}@localhost:{{ mongodb_port }}";
+
+// 2. Define which Database to use
+const dbName = "admin";
+
+// 3. The Action: Connect to the DB
+const connection = new Mongo(uri);
+
+// 4. Set the 'db' variable to the authenticated database
+const db = connection.getDB(dbName);
